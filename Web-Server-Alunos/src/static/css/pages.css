@@ -39,6 +39,77 @@ body:has(#loginForm) button[type="submit"] {
   margin: 1.75rem 0 0;
 }
 
+/* ---------- Escolha de perfil após o início de sessão ---------- */
+body:has(#roles) {
+  --col: 30rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+body:has(#roles) h1 {
+  margin-block: 0 0.5rem;
+}
+
+body:has(#roles) h1::before {
+  content: "";
+  display: block;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 1.25rem;
+  background: var(--mark) center / contain no-repeat;
+}
+
+body:has(#roles) > p:not(#mensagem) {
+  margin-block: 0 1.5rem;
+  color: var(--muted);
+}
+
+#roles {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+#roles button {
+  --_bg: var(--surface);
+  --_fg: var(--text);
+  --_bd: var(--line);
+  --_bg-h: var(--brand-soft);
+  --_fg-h: var(--text);
+
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 3.5rem;
+  text-align: left;
+}
+
+#roles button::after {
+  content: "";
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-left: auto;
+  background: var(--muted);
+  -webkit-mask: var(--icon-chevron-right) center / contain no-repeat;
+  mask: var(--icon-chevron-right) center / contain no-repeat;
+  transition: transform 0.25s var(--ease), background-color var(--t);
+}
+
+#roles button:hover::after {
+  background: var(--brand);
+  transform: translateX(3px);
+}
+
+#roles + #mensagem {
+  margin-block-start: 1rem;
+}
+
 /* ---------- Índice (utilizador, administrador, professor) ---------- */
 body:has(#adminMenu) {
   --col: 38rem;
@@ -277,6 +348,10 @@ body:has(> a[href^="/ListaAlunos"]) {
 
   .secao {
     padding: 1.25rem 1rem;
+  }
+
+  #roles {
+    padding: 1rem;
   }
 
   /* o botão ao lado do campo ocupa a linha de baixo, em largura total */

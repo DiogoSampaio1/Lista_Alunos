@@ -106,6 +106,22 @@ CREATE TABLE Alunos (
 CREATE INDEX idx_alunos_nome ON Alunos(apelido, nome_proprio);
 CREATE INDEX idx_alunos_estado ON Alunos(estado);
 
+-- =============================================
+-- TABELA: Utilizador_Roles
+-- =============================================
+
+CREATE TABLE Utilizador_Roles (
+    aluno_id INT UNSIGNED NOT NULL,
+    role ENUM('admin', 'professor', 'aluno') NOT NULL,
+
+    PRIMARY KEY (aluno_id, role),
+
+    CONSTRAINT fk_utilizador_roles_aluno
+        FOREIGN KEY (aluno_id)
+        REFERENCES Alunos(aluno_id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
 
 -- =============================================
 -- TABELA: Disciplinas
@@ -250,6 +266,15 @@ VALUES
  '.', '.', '.', '$2a$12$nspwSGVpMZG4JN5HCjKO6.p4U7LZNGZrWz9TYoCsJw1TSJopfgswS',
  'admin', 'Ativo');
 
+
+-- =============================================
+-- DADOS INICIAIS: Utilizador_Roles
+-- =============================================
+
+INSERT INTO Utilizador_Roles (aluno_id, role)
+SELECT aluno_id, role
+FROM Alunos
+WHERE role IS NOT NULL;
 
 -- =============================================
 -- DADOS INICIAIS: Disciplinas

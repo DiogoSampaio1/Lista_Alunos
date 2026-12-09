@@ -1,9 +1,12 @@
 document.addEventListener("DOMContentLoaded", async function() {
     const token = sessionStorage.getItem("access_token");
+    const role = sessionStorage.getItem("role");
     const mensagem = document.getElementById("mensagemAdmin");
 
-    if (!token || sessionStorage.getItem("role") !== "admin") {
-        mensagem.textContent = "Não tens autorização para aceder a esta página.";
+    if (!token || role !== "admin") {
+        if (mensagem) {
+            mensagem.textContent = "Não tens autorização para aceder a esta página.";
+        }
         return;
     }
 
@@ -15,13 +18,17 @@ document.addEventListener("DOMContentLoaded", async function() {
         });
 
         if (!resposta.ok) {
-            mensagem.textContent = "Sessão inválida ou sem permissões.";
+            if (mensagem) {
+                mensagem.textContent = "Sessão inválida ou sem permissões.";
+            }
             return;
         }
 
         document.getElementById("conteudoAdmin").style.display = "block";
 
     } catch (erro) {
-        mensagem.textContent = "Não foi possível contactar o servidor.";
+        if (mensagem) {
+            mensagem.textContent = "Não foi possível contactar o servidor.";
+        }
     }
 });

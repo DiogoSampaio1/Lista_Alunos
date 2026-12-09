@@ -1,9 +1,12 @@
 document.addEventListener("DOMContentLoaded", async function() {
     const token = sessionStorage.getItem("access_token");
+    const role = sessionStorage.getItem("role");
     const mensagem = document.getElementById("mensagemProf");
 
-    if (!token || sessionStorage.getItem("role") !== "professor") {
-        mensagem.textContent = "Não tens autorização para aceder a esta página.";
+    if (!token || role !== "professor") {
+        if (mensagem) {
+            mensagem.textContent = "Não tens autorização para aceder a esta página.";
+        }
         return;
     }
 
@@ -15,13 +18,17 @@ document.addEventListener("DOMContentLoaded", async function() {
         });
 
         if (!resposta.ok) {
-            mensagem.textContent = "Sessão inválida ou sem permissões.";
+            if (mensagem) {
+                mensagem.textContent = "Sessão inválida ou sem permissões.";
+            }
             return;
         }
 
         document.getElementById("conteudoProf").style.display = "block";
 
     } catch (erro) {
-        mensagem.textContent = "Não foi possível contactar o servidor.";
+        if (mensagem) {
+            mensagem.textContent = "Não foi possível contactar o servidor.";
+        }
     }
 });

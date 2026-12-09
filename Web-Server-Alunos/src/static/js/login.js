@@ -21,12 +21,25 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
         const dados = await resposta.json();
 
         if (resposta.ok) {
+
+            if (dados.requires_role_selection) {
+
+                sessionStorage.setItem("selection_token", dados.selection_token);
+                sessionStorage.setItem("aluno_id", dados.aluno_id);
+                sessionStorage.setItem("numero_aluno", dados.numero_aluno);
+                sessionStorage.setItem("roles", JSON.stringify(dados.roles));
+
+                window.location.href = "/escolher-role";
+                return;
+            }
+
             sessionStorage.setItem("access_token", dados.access_token);
             sessionStorage.setItem("aluno_id", dados.aluno_id);
             sessionStorage.setItem("numero_aluno", dados.numero_aluno);
             sessionStorage.setItem("role", dados.role);
 
             window.location.href = "/";
+
         } else {
             mensagem.textContent = dados.message || "Erro ao iniciar sessão.";
         }

@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
-    <title>Remover Aluno</title>
+    <title>Gerir Utilizador</title>
 </head>
 
 <body>
@@ -18,80 +18,100 @@
 
     <div id="conteudoRemover" style="display: none;">
 
-        <p>Seleciona o utilizador e indica o novo estado da sua conta.</p>
+        <p>Seleciona o utilizador e indica as alterações que pretendes realizar.</p>
 
-    <form id="removerAlunoForm">
+        <form id="removerAlunoForm">
 
-        <label for="numero_aluno">Número de Utilizador:</label>
-        <input type="text" id="numero_aluno" required>
-
-        <br><br>
-
-        <div id="infoAluno" style="display: none;">
-
-            <h3>Informações do Utilizador</h3>
-
-            <p>
-                <strong>Nome:</strong>
-                <span id="nomeAluno"></span>
-            </p>
-
-            <p>
-                <strong>Estado atual:</strong>
-                <span id="estadoAtual"></span>
-            </p>
-
-            <p>
-                <strong>Role atual:</strong>
-                <span id="roleAtual"></span>
-            </p>
-
-            <br>
-
-            <label for="estado">Novo Estado:</label>
-            <select id="estado" required>
-                <option value="">Selecionar estado</option>
-                <option value="Ativo">Ativo</option>
-                <option value="Inativo">Inativo</option>
-                <option value="Transferido">Transferido</option>
-                <option value="Concluido">Concluído</option>
-            </select>
+            <label for="numero_aluno">Número de Utilizador:</label>
+            <input type="text" id="numero_aluno" required>
 
             <br><br>
 
-            <label for="novaRole">Novo Papel:</label>
-            <select id="novaRole" disabled>
-                <option value="">Manter role atual</option>
-                <option value="aluno">Aluno</option>
-                <option value="professor">Professor</option>
-                <option value="admin">Administrador</option>
-            </select>
+            <div id="infoAluno" style="display: none;">
 
-            <br><br>
+                <h3>Informações do Utilizador</h3>
 
-            <label for="observacoes">Observações:</label>
-            <br>
+                <p>
+                    <strong>Nome:</strong>
+                    <span id="nomeAluno"></span>
+                </p>
 
-            <textarea id="observacoes" rows="4" cols="40" maxlength="500"></textarea>
+                <p>
+                    <strong>Estado atual:</strong>
+                    <span id="estadoAtual"></span>
+                </p>
 
-            <br><br>
+                <p>
+                    <strong>Roles atuais:</strong>
+                    <span id="rolesAtuais"></span>
+                </p>
 
-            <button type="submit">Alterar Dados do Utilizador</button>
+                <br>
 
-        </div>
+                <label for="estado">Novo Estado:</label>
+                <select id="estado" required>
+                    <option value="">Selecionar estado</option>
+                    <option value="Ativo">Ativo</option>
+                    <option value="Inativo">Inativo</option>
+                    <option value="Transferido">Transferido</option>
+                    <option value="Concluido">Concluído</option>
+                </select>
 
-    </form>
+                <br><br>
+
+                <label>Roles do utilizador:</label>
+
+                <div id="rolesContainer">
+
+                    <label>
+                        <input type="checkbox" name="roles" value="aluno">
+                        Aluno
+                    </label>
+
+                    <br>
+
+                    <label>
+                        <input type="checkbox" name="roles" value="professor">
+                        Professor
+                    </label>
+
+                    <br>
+
+                    <label>
+                        <input type="checkbox" name="roles" value="admin">
+                        Administrador
+                    </label>
+
+                </div>
+
+                <br>
+
+                <label for="observacoes">Observações:</label>
+                <br>
+
+                <textarea id="observacoes" rows="4" cols="40" maxlength="500"></textarea>
+
+                <br><br>
+
+                <button type="submit">Alterar Dados do Utilizador</button>
+
+            </div>
+
+        </form>
 
     </div>
 
-    <p>
     <br>
+
     <p><a href="/alunos?origem=remover_aluno">Ver lista de alunos</a></p>
+
     <br>
+
     <p><a href="/admin">Voltar ao Menu Admin</a></p>
+
     <br>
+
     <p><a href="/">Voltar à página inicial</a></p>
-    </p>
 
     <script src="{{ url_for('static', filename='js/remover_alunos.js') }}"></script>
 

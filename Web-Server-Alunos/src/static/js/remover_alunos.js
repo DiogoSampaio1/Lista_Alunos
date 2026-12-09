@@ -10,14 +10,25 @@ document.addEventListener("DOMContentLoaded", async function() {
     const infoAluno = document.getElementById("infoAluno");
     const nomeAluno = document.getElementById("nomeAluno");
     const estadoAtual = document.getElementById("estadoAtual");
-    const roleAtual = document.getElementById("roleAtual");
+    const rolesAtuais = document.getElementById("rolesAtuais");
 
     const estado = document.getElementById("estado");
-    const novaRole = document.getElementById("novaRole");
+    const observacoes = document.getElementById("observacoes");
+
+    const checkboxesRoles = document.querySelectorAll(
+        'input[name="roles"]'
+    );
 
     let alunoSelecionado = null;
     let timeoutPesquisa = null;
 
+    const nomesRoles = {
+        aluno: "Aluno",
+        professor: "Professor",
+        admin: "Administrador"
+    };
+
+    // Verificar permissões
     if (!token || sessionStorage.getItem("role") !== "admin") {
         mensagem.textContent = "Não tens autorização para aceder a esta página.";
         return;
@@ -54,22 +65,26 @@ document.addEventListener("DOMContentLoaded", async function() {
         return;
     }
 
+    // Limpar informação do utilizador
     function limparInformacao() {
 
         alunoSelecionado = null;
 
         infoAluno.style.display = "none";
 
-        novaRole.disabled = true;
-        novaRole.value = "";
-
         nomeAluno.textContent = "";
         estadoAtual.textContent = "";
-        roleAtual.textContent = "";
+        rolesAtuais.textContent = "";
 
         estado.value = "";
+        observacoes.value = "";
+
+        checkboxesRoles.forEach(function(checkbox) {
+            checkbox.checked = false;
+        });
     }
 
+    // Pesquisar utilizador
     numeroAluno.addEventListener("input", function() {
 
         clearTimeout(timeoutPesquisa);
@@ -105,8 +120,7 @@ document.addEventListener("DOMContentLoaded", async function() {
                 const dados = await resposta.json();
 
                 if (!resposta.ok) {
-                    mensagem.textContent = dados.message || "Aluno não encontrado.";
-                    limparInformacao();
+                    mensagem.textContent = dados.message || "Utilizador não encontrado.";
                     return;
                 }
 
@@ -114,25 +128,20 @@ document.addEventListener("DOMContentLoaded", async function() {
 
                 nomeAluno.textContent = dados.nome;
                 estadoAtual.textContent = dados.estado;
-                roleAtual.textContent = dados.role;
+                rolesAtuais.textContent = dados.roles
+                    .map(role => nomesRoles[role] || role)
+                    .join(", ");
+
+                // Marcar as roles atuais
+                checkboxesRoles.forEach(function(checkbox) {
+                    checkbox.checked = dados.roles.includes(checkbox.value);
+                });
+
+                estado.value = dados.estado;
 
                 infoAluno.style.display = "block";
 
-                if (dados.role === "admin") {
-
-                    novaRole.disabled = true;
-                    novaRole.value = "";
-
-                    mensagem.textContent =
-                        "Este utilizador é administrador. A sua role não pode ser alterada.";
-
-                } else {
-
-                    novaRole.disabled = false;
-                    novaRole.value = dados.role;
-
-                    mensagem.textContent = "";
-                }
+                mensagem.textContent = "";
 
             } catch (erro) {
 
@@ -145,31 +154,36 @@ document.addEventListener("DOMContentLoaded", async function() {
 
     });
 
+    // Guardar alterações
     formulario.addEventListener("submit", async function(event) {
 
         event.preventDefault();
 
         if (!alunoSelecionado) {
-            mensagem.textContent = "Procura primeiro um aluno válido.";
+            mensagem.textContent = "Procura primeiro um utilizador válido.";
             return;
         }
 
-        let roleEscolhida = novaRole.value || null;
+        // Obter roles selecionadas
+        const rolesSelecionadas = Array.from(checkboxesRoles)
+            .filter(checkbox => checkbox.checked)
+            .map(checkbox => checkbox.value);
 
-        if (alunoSelecionado.role === "admin") {
-            roleEscolhida = null;
+        if (rolesSelecionadas.length === 0) {
+            mensagem.textContent = "O utilizador tem de ter pelo menos uma role.";
+            return;
         }
 
         const aluno = {
             numero_aluno: numeroAluno.value.trim(),
             estado: estado.value,
-            observacoes: document.getElementById("observacoes").value,
-            role: roleEscolhida
+            observacoes: observacoes.value.trim()
         };
 
         try {
 
-            const resposta = await fetch("/api/alunos/estado", {
+            // Atualizar estado e observações
+            const respostaEstado = await fetch("/api/alunos/estado", {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",
@@ -178,33 +192,66 @@ document.addEventListener("DOMContentLoaded", async function() {
                 body: JSON.stringify(aluno)
             });
 
-            const dados = await resposta.json();
+            const dadosEstado = await respostaEstado.json();
 
-            if (resposta.status === 401 || resposta.status === 422) {
+            if (respostaEstado.status === 401 || respostaEstado.status === 422) {
                 sessionStorage.clear();
                 window.location.replace("/login-page");
                 return;
             }
 
-            mensagem.textContent = dados.message || "Erro ao alterar os dados.";
-
-            if (resposta.ok) {
-
-                alunoSelecionado.estado = aluno.estado;
-
-                if (roleEscolhida !== null) {
-                    alunoSelecionado.role = roleEscolhida;
-                    roleAtual.textContent = roleEscolhida;
-                }
-
-                estadoAtual.textContent = aluno.estado;
-
-                formulario.reset();
-                limparInformacao();
+            if (!respostaEstado.ok) {
+                mensagem.textContent = dadosEstado.message || "Erro ao atualizar os dados.";
+                return;
             }
+
+            // Atualizar roles
+            const respostaRoles = await fetch(
+                `/api/alunos/${alunoSelecionado.aluno_id}/roles`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        roles: rolesSelecionadas
+                    })
+                }
+            );
+
+            const dadosRoles = await respostaRoles.json();
+
+            if (respostaRoles.status === 401 || respostaRoles.status === 422) {
+                sessionStorage.clear();
+                window.location.replace("/login-page");
+                return;
+            }
+
+            if (!respostaRoles.ok) {
+                mensagem.textContent = dadosRoles.message || "Erro ao atualizar as roles.";
+                return;
+            }
+
+            mensagem.textContent = "Dados do utilizador atualizados com sucesso.";
+
+            // Atualizar informação apresentada
+            alunoSelecionado.estado = aluno.estado;
+            alunoSelecionado.roles = rolesSelecionadas;
+
+            estadoAtual.textContent = aluno.estado;
+
+            rolesAtuais.textContent = rolesSelecionadas
+                .map(role => nomesRoles[role] || role)
+                .join(", ");
+
+            // Limpar formulário após sucesso
+            formulario.reset();
+            limparInformacao();
 
         } catch (erro) {
             mensagem.textContent = "Não foi possível contactar o servidor.";
+            console.error(erro);
         }
 
     });

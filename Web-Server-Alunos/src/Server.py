@@ -18,7 +18,7 @@ from flask_cors import CORS
 from flask_sqlalchemy import SQLAlchemy
 from flask_bcrypt import Bcrypt
 from flask_jwt_extended import (
-    JWTManager, create_access_token, jwt_required, get_jwt_identity
+    JWTManager, create_access_token, jwt_required, get_jwt_identity, get_jwt
 )
 from flasgger import Swagger, swag_from, LazyJSONEncoder
 from sqlalchemy import create_engine, text, Column, String, Boolean
@@ -60,6 +60,7 @@ logging.basicConfig(level=logging.DEBUG)
 ## Swagger(app, template_file='../swagger/definitions.yaml'), proxima vez faço o swagger funcionar, mas agora não tenho tempo para isso
 
 
+
 def role_required(*roles_permitidas):
     def decorator(fn):
 
@@ -68,11 +69,12 @@ def role_required(*roles_permitidas):
         def wrapper(*args, **kwargs):
 
             aluno_id = get_jwt_identity()
+            role_ativa = get_jwt().get('role')
 
             with engine.connect() as con:
 
                 query = text("""
-                    SELECT role, estado
+                    SELECT estado
                     FROM Alunos
                     WHERE aluno_id = :aluno_id
                 """)
@@ -87,7 +89,22 @@ def role_required(*roles_permitidas):
                         'message': 'Utilizador não encontrado ou inativo'
                     }), 401
 
-                if utilizador['role'] not in roles_permitidas:
+                query_role = text("""
+                    SELECT 1
+                    FROM Utilizador_Roles
+                    WHERE aluno_id = :aluno_id
+                    AND role = :role
+                """)
+
+                tem_role = con.execute(
+                    query_role,
+                    {
+                        'aluno_id': aluno_id,
+                        'role': role_ativa
+                    }
+                ).fetchone()
+
+                if not tem_role or role_ativa not in roles_permitidas:
                     return jsonify({
                         'message': 'Não tens permissões para realizar esta operação.'
                     }), 403
@@ -203,24 +220,44 @@ def adicionar_aluno_api():
 
     data["passphrase"] = bcrypt.generate_password_hash(data["passphrase"]).decode("utf-8")
 
+    
     query = text("""
-        INSERT INTO Alunos (numero_aluno, nome_proprio, apelido, data_nascimento, email, telefone, morada, codigo_postal, localidade, passphrase)
-        VALUES (:numero_aluno, :nome_proprio, :apelido, :data_nascimento, :email, :telefone, :morada, :codigo_postal, :localidade, :passphrase)
+        INSERT INTO Alunos (
+            numero_aluno, nome_proprio, apelido, data_nascimento,email, telefone, morada, codigo_postal, localidade, passphrase)
+        VALUES (:numero_aluno, :nome_proprio, :apelido, :data_nascimento,:email, :telefone, :morada, :codigo_postal, :localidade, :passphrase)
+    """)
+
+    query_role = text("""
+        INSERT INTO Utilizador_Roles (aluno_id, role)
+        VALUES (:aluno_id, 'aluno')
     """)
 
     try:
         with engine.begin() as con:
+
             resultado = con.execute(query, data)
 
-        return jsonify({"message": "Aluno adicionado com sucesso.", "aluno_id": resultado.lastrowid}), 201
+            aluno_id = resultado.lastrowid
+
+            con.execute(
+                query_role,
+                {"aluno_id": aluno_id}
+            )
+
+        return jsonify({
+            "message": "Aluno adicionado com sucesso.",
+            "aluno_id": aluno_id
+        }), 201
 
     except IntegrityError:
-        return jsonify({"message": "Número de aluno ou email já existente."}), 409
-
+        return jsonify({
+            "message": "Número de aluno ou email já existente."
+        }), 409
 
 @app.route("/remover_alunos", methods=["GET"])
 def pagina_remover_alunos():
     return render_template("remover_alunosT.html")
+
 
 @app.route("/api/alunos/role/<numero_aluno>", methods=["GET"])
 @role_required('admin')
@@ -229,48 +266,7 @@ def consultar_role_aluno(numero_aluno):
     with engine.connect() as con:
 
         aluno = con.execute(text("""
-            SELECT numero_aluno, nome_proprio, apelido, role, estado
-            FROM Alunos
-            WHERE numero_aluno = :numero_aluno
-            AND numero_aluno != '123'
-        """), {
-            "numero_aluno": numero_aluno
-        }).mappings().fetchone()
-
-    if not aluno:
-        return jsonify({"message": "Aluno não encontrado."}), 404
-
-    return jsonify({
-        "numero_aluno": aluno["numero_aluno"],
-        "nome": f'{aluno["nome_proprio"]} {aluno["apelido"]}',
-        "role": aluno["role"],
-        "estado": aluno["estado"]
-    }), 200
-
-@app.route("/api/alunos/estado", methods=["PUT"])
-@role_required('admin')
-def alterar_estado_aluno():
-
-    data = request.get_json(silent=True) or {}
-
-    numero_aluno = data.get("numero_aluno")
-    estado = data.get("estado")
-    observacoes = data.get("observacoes") or None
-    nova_role = data.get("role")
-
-    estados_validos = ["Ativo", "Inativo", "Transferido", "Concluido"]
-    roles_validas = ["aluno", "professor", "admin"]
-
-    if not numero_aluno or estado not in estados_validos:
-        return jsonify({"message": "Dados inválidos."}), 400
-
-    if nova_role is not None and nova_role not in roles_validas:
-        return jsonify({"message": "Role inválida."}), 400
-
-    with engine.begin() as con:
-
-        aluno = con.execute(text("""
-            SELECT aluno_id, role
+            SELECT aluno_id, numero_aluno, nome_proprio, apelido, estado
             FROM Alunos
             WHERE numero_aluno = :numero_aluno
             AND numero_aluno != '123'
@@ -281,24 +277,88 @@ def alterar_estado_aluno():
         if not aluno:
             return jsonify({"message": "Aluno não encontrado."}), 404
 
-        role_atual = aluno["role"]
+        roles = con.execute(text("""
+            SELECT role
+            FROM Utilizador_Roles
+            WHERE aluno_id = :aluno_id
+        """), {
+            "aluno_id": aluno["aluno_id"]
+        }).scalars().all()
 
-        if role_atual == "admin" and nova_role is not None:
-            if nova_role != role_atual:
-                return jsonify({
-                    "message": "Não podes alterar a role de outro administrador."
-                }), 403
+    return jsonify({
+        "aluno_id": aluno["aluno_id"],
+        "numero_aluno": aluno["numero_aluno"],
+        "nome": f'{aluno["nome_proprio"]} {aluno["apelido"]}',
+        "roles": roles,
+        "estado": aluno["estado"]
+    }), 200
+
+
+@app.route("/api/alunos/estado", methods=["PUT"])
+@role_required('admin')
+def alterar_estado_aluno():
+
+    data = request.get_json(silent=True) or {}
+
+    numero_aluno = data.get("numero_aluno")
+    estado = data.get("estado")
+    observacoes = data.get("observacoes")
+
+    estados_validos = ["Ativo", "Inativo", "Transferido", "Concluido"]
+
+    if not numero_aluno or estado not in estados_validos:
+        return jsonify({"message": "Dados inválidos."}), 400
+
+    with engine.begin() as con:
+
+        aluno = con.execute(text("""
+            SELECT A.aluno_id, A.estado
+            FROM Alunos A
+            WHERE A.numero_aluno = :numero_aluno
+            AND A.numero_aluno != '123'
+        """), {
+            "numero_aluno": numero_aluno
+        }).mappings().fetchone()
+
+        if not aluno:
+            return jsonify({"message": "Aluno não encontrado."}), 404
+
+        # Impedir a desativação do último administrador ativo
+        if aluno["estado"] == "Ativo" and estado != "Ativo":
+
+            tem_role_admin = con.execute(text("""
+                SELECT 1
+                FROM Utilizador_Roles
+                WHERE aluno_id = :aluno_id
+                AND role = 'admin'
+            """), {
+                "aluno_id": aluno["aluno_id"]
+            }).fetchone()
+
+            if tem_role_admin:
+
+                total_admins = con.execute(text("""
+                    SELECT COUNT(*)
+                    FROM Alunos A
+                    JOIN Utilizador_Roles UR
+                        ON UR.aluno_id = A.aluno_id
+                    WHERE A.estado = 'Ativo'
+                    AND UR.role = 'admin'
+                """)).scalar()
+
+                if total_admins <= 1:
+                    return jsonify({
+                        "message": "Não podes desativar o último administrador ativo."
+                    }), 403
 
         con.execute(text("""
             UPDATE Alunos
             SET estado = :estado,
-                observacoes = COALESCE(:observacoes, observacoes),
-                role = COALESCE(:role, role)
+                observacoes = COALESCE(:observacoes, observacoes)
             WHERE numero_aluno = :numero_aluno
         """), {
             "estado": estado,
-            "observacoes": observacoes,
-            "role": nova_role,
+            "observacoes": observacoes or None,
             "numero_aluno": numero_aluno
         })
 
@@ -526,12 +586,18 @@ def adicionar_aluno_turma(turma_id):
             return jsonify({"message": "Esta turma está inativa."}), 400
 
         aluno = con.execute(text("""
-            SELECT aluno_id, turma_id, estado, role
-            FROM Alunos
-            WHERE numero_aluno = :numero_aluno
+            SELECT A.aluno_id, A.turma_id, A.estado
+            FROM Alunos A
+            WHERE A.numero_aluno = :numero_aluno
+            AND EXISTS (
+                SELECT 1
+                FROM Utilizador_Roles UR
+                WHERE UR.aluno_id = A.aluno_id
+                AND UR.role = 'aluno'
+            )
         """), {"numero_aluno": numero_aluno.strip()}).mappings().fetchone()
 
-        if not aluno or aluno["role"] != "aluno":
+        if not aluno:
             return jsonify({"message": "Aluno não encontrado."}), 404
 
         if aluno["estado"] != "Ativo":
@@ -593,11 +659,9 @@ def remover_aluno_turma(turma_id, aluno_id):
 # ----------------------------------- LOGIN -----------------------------------
 # ##############################################################################
 
-
 @app.route('/login-page', methods=['GET'])
 def login_page():
     return render_template('loginT.html')
-
 
 @app.route('/login', methods=['POST'])
 def login():
@@ -610,13 +674,17 @@ def login():
         return jsonify({'message': 'Preencha todos os campos'}), 400
 
     with engine.connect() as con:
+
         query = text("""
-            SELECT aluno_id, numero_aluno, passphrase, role, estado
+            SELECT aluno_id, numero_aluno, passphrase, estado
             FROM Alunos
             WHERE numero_aluno = :numero_aluno
         """)
 
-        aluno = con.execute(query, {'numero_aluno': numero_aluno}).mappings().fetchone()
+        aluno = con.execute(
+            query,
+            {'numero_aluno': numero_aluno}
+        ).mappings().fetchone()
 
         if not aluno or aluno['estado'] != 'Ativo':
             return jsonify({'message': 'Credenciais inválidas'}), 401
@@ -624,15 +692,232 @@ def login():
         if not bcrypt.check_password_hash(aluno['passphrase'], passphrase):
             return jsonify({'message': 'Credenciais inválidas'}), 401
 
-        access_token = create_access_token(identity=str(aluno['aluno_id']))
+        query_roles = text("""
+            SELECT role
+            FROM Utilizador_Roles
+            WHERE aluno_id = :aluno_id
+        """)
+
+        roles = con.execute(
+            query_roles,
+            {'aluno_id': aluno['aluno_id']}
+        ).scalars().all()
+
+        if not roles:
+            return jsonify({
+                'message': 'Esta conta não tem nenhuma role atribuída.'
+            }), 403
+
+        if len(roles) == 1:
+
+            role = roles[0]
+
+            access_token = create_access_token(
+                identity=str(aluno['aluno_id']),
+                additional_claims={'role': role}
+            )
+
+            return jsonify({
+                'access_token': access_token,
+                'aluno_id': aluno['aluno_id'],
+                'numero_aluno': aluno['numero_aluno'],
+                'role': role
+            }), 200
+
+        selection_token = create_access_token(
+            identity=str(aluno['aluno_id']),
+            additional_claims={'role_selection': True}
+        )
 
         return jsonify({
-            'access_token': access_token,
+            'requires_role_selection': True,
+            'selection_token': selection_token,
             'aluno_id': aluno['aluno_id'],
             'numero_aluno': aluno['numero_aluno'],
-            'role': aluno['role']
+            'roles': roles
         }), 200
 
+# ##############################################################################
+# ----------------------------------- ROLES ------------------------------------
+# ##############################################################################
+
+@app.route('/escolher-role', methods=['GET'])
+def escolher_role_page():
+    return render_template('escolher_roleT.html')
+
+@app.route('/login/selecionar-role', methods=['POST'])
+@jwt_required()
+def selecionar_role():
+
+    claims = get_jwt()
+
+    if claims.get('role_selection') is not True:
+        return jsonify({
+            'message': 'Token de seleção inválido.'
+        }), 401
+
+    aluno_id = get_jwt_identity()
+
+    data = request.get_json(silent=True) or {}
+    role = data.get('role')
+
+    if role not in ('admin', 'professor', 'aluno'):
+        return jsonify({
+            'message': 'Role inválida.'
+        }), 400
+
+    with engine.connect() as con:
+
+        query = text("""
+            SELECT A.estado
+            FROM Alunos A
+            JOIN Utilizador_Roles UR
+                ON UR.aluno_id = A.aluno_id
+            WHERE A.aluno_id = :aluno_id
+            AND UR.role = :role
+        """)
+
+        utilizador = con.execute(
+            query,
+            {
+                'aluno_id': aluno_id,
+                'role': role
+            }
+        ).mappings().fetchone()
+
+        if not utilizador or utilizador['estado'] != 'Ativo':
+            return jsonify({
+                'message': 'Não tens autorização para utilizar esta role.'
+            }), 403
+
+    access_token = create_access_token(
+        identity=str(aluno_id),
+        additional_claims={'role': role}
+    )
+
+    return jsonify({
+        'access_token': access_token,
+        'aluno_id': aluno_id,
+        'role': role
+    }), 200
+
+@app.route("/api/alunos/<int:aluno_id>/roles", methods=["GET"])
+@role_required('admin')
+def consultar_roles_aluno(aluno_id):
+
+    query = text("""
+        SELECT role
+        FROM Utilizador_Roles
+        WHERE aluno_id = :aluno_id
+    """)
+
+    with engine.connect() as con:
+        roles = con.execute(
+            query,
+            {"aluno_id": aluno_id}
+        ).scalars().all()
+
+    return jsonify({"roles": roles}), 200
+
+@app.route("/api/alunos/<int:aluno_id>/roles", methods=["PUT"])
+@role_required('admin')
+def atualizar_roles_aluno(aluno_id):
+
+    data = request.get_json(silent=True) or {}
+    roles = data.get("roles")
+
+    roles_validas = {"admin", "professor", "aluno"}
+
+    if not isinstance(roles, list):
+        return jsonify({"message": "Lista de roles inválida."}), 400
+
+    if not all(isinstance(role, str) for role in roles):
+        return jsonify({"message": "Lista de roles inválida."}), 400
+
+    if not roles:
+        return jsonify({
+            "message": "O utilizador tem de ter pelo menos uma role."
+        }), 400
+
+    if len(roles) != len(set(roles)):
+        return jsonify({"message": "Existem roles repetidas."}), 400
+
+    if not set(roles).issubset(roles_validas):
+        return jsonify({
+            "message": "Uma ou mais roles são inválidas."
+        }), 400
+
+    try:
+        with engine.begin() as con:
+
+            utilizador = con.execute(text("""
+                SELECT aluno_id, estado
+                FROM Alunos
+                WHERE aluno_id = :aluno_id
+            """), {
+                "aluno_id": aluno_id
+            }).mappings().fetchone()
+
+            if not utilizador:
+                return jsonify({
+                    "message": "Utilizador não encontrado."
+                }), 404
+
+            roles_atuais = con.execute(text("""
+                SELECT role
+                FROM Utilizador_Roles
+                WHERE aluno_id = :aluno_id
+            """), {
+                "aluno_id": aluno_id
+            }).scalars().all()
+
+            # Impedir que o último administrador ativo perca essa role
+            if (
+                utilizador["estado"] == "Ativo"
+                and "admin" in roles_atuais
+                and "admin" not in roles
+            ):
+
+                total_admins = con.execute(text("""
+                    SELECT COUNT(*)
+                    FROM Alunos A
+                    JOIN Utilizador_Roles UR
+                        ON UR.aluno_id = A.aluno_id
+                    WHERE A.estado = 'Ativo'
+                    AND UR.role = 'admin'
+                """)).scalar()
+
+                if total_admins <= 1:
+                    return jsonify({
+                        "message": "Não podes remover a role do último administrador ativo."
+                    }), 403
+
+            con.execute(text("""
+                DELETE FROM Utilizador_Roles
+                WHERE aluno_id = :aluno_id
+            """), {
+                "aluno_id": aluno_id
+            })
+
+            for role in roles:
+                con.execute(text("""
+                    INSERT INTO Utilizador_Roles (aluno_id, role)
+                    VALUES (:aluno_id, :role)
+                """), {
+                    "aluno_id": aluno_id,
+                    "role": role
+                })
+
+        return jsonify({
+            "message": "Roles atualizadas com sucesso.",
+            "roles": roles
+        }), 200
+
+    except IntegrityError:
+        return jsonify({
+            "message": "Não foi possível atualizar as roles."
+        }), 409
+    
 # ##############################################################################
 # ----------------------------------- Prof ------------------------------------
 # ##############################################################################

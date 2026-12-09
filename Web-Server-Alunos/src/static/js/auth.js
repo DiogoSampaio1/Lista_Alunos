@@ -7,7 +7,13 @@ const authInfo = document.getElementById("authInfo");
 
 if (authInfo) {
 
-    if (token) {
+    if (token && role) {
+
+        const nomesRoles = {
+            admin: "Administrador",
+            professor: "Professor",
+            aluno: "Aluno"
+        };
 
         authInfo.innerHTML = `
             <h3>Informações da Sessão</h3>
@@ -15,7 +21,7 @@ if (authInfo) {
             <p><strong>Estado:</strong> Sessão iniciada</p>
             <p><strong>Número de aluno:</strong> ${numero_aluno}</p>
             <p><strong>ID:</strong> ${aluno_id}</p>
-            <p><strong>Tipo de utilizador:</strong> ${role}</p>
+            <p><strong>Tipo de utilizador:</strong> ${nomesRoles[role] || role}</p>
 
             <br>
 

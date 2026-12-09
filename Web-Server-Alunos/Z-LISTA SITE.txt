@@ -1,0 +1,217 @@
+# PROJETO — SISTEMA DE GESTÃO ESCOLAR
+
+## 1. CONTAS E UTILIZADORES
+- [ ] Confirmar criação de conta por email
+- [ ] Implementar confirmação de email antes de ativar a conta
+- [ ] Criar sistema de registo público de contas
+- [ ] Substituir a criação manual de contas pelo administrador
+- [ ] Atribuir automaticamente a role "aluno" às novas contas
+- [ ] Implementar recuperação de palavra-passe por email
+- [ ] Implementar alteração de palavra-passe
+- [ ] Permitir editar dados pessoais do utilizador
+- [ ] Criar página de perfil do utilizador
+- [ ] Permitir desativar e reativar contas
+
+## 2. SISTEMA DE ROLES E PERMISSÕES
+- [x] Criar tabela Utilizador_Roles
+- [x] Permitir várias roles por utilizador
+- [x] Escolher role durante o login
+- [x] Permitir ao administrador acrescentar e retirar roles
+- [x] Verificar permissões nas principais rotas
+- [ ] Criar opção para mudar de role sem terminar sessão
+- [ ] Melhorar menu de seleção de role
+- [ ] Mostrar claramente a role atualmente ativa
+- [ ] Rever permissões de todas as rotas
+- [ ] Impedir que o último administrador perca acesso
+- [ ] Definir permissões específicas para consultar, criar, editar e eliminar
+
+## 3. ALTERAR NOMENCLATURA DE ALUNO PARA UTILIZADOR
+- [ ] Alterar textos visíveis de "Aluno" para "Utilizador" onde fizer sentido
+- [ ] Alterar nomes de páginas e menus
+- [ ] Rever nomes de variáveis e funções Python
+- [ ] Rever nomes de ficheiros HTML e JavaScript
+- [ ] Rever nomes dos endpoints da API
+- [ ] Rever documentação e mensagens de erro
+- [ ] Avaliar renomeação da tabela Alunos para Utilizadores
+- [ ] Separar dados de autenticação dos dados académicos
+
+## 4. GESTÃO DE CURSOS
+- [ ] Criar página de gestão de cursos
+- [ ] Criar cursos
+- [ ] Editar cursos
+- [ ] Consultar cursos
+- [ ] Desativar cursos
+- [ ] Pesquisar cursos
+- [ ] Validar códigos únicos
+- [ ] Associar disciplinas aos cursos
+- [ ] Definir duração e características dos cursos
+
+## 5. GESTÃO DE DISCIPLINAS
+- [ ] Criar tabela Disciplinas
+- [ ] Associar disciplinas a cursos
+- [ ] Criar disciplinas
+- [ ] Editar disciplinas
+- [ ] Desativar disciplinas
+- [ ] Consultar disciplinas de um curso
+- [ ] Evitar disciplinas duplicadas no mesmo curso
+- [ ] Definir código e nome da disciplina
+- [ ] Avaliar associação de professores às disciplinas
+
+## 6. GESTÃO DE TURMAS
+- [x] Criar turmas
+- [x] Editar turmas
+- [x] Definir limite de alunos
+- [x] Ativar e desativar turmas
+- [x] Associar alunos a turmas
+- [x] Retirar alunos de turmas
+- [ ] Associar cursos às turmas
+- [ ] Consultar o curso de cada turma
+- [ ] Validar corretamente o formato do ano letivo (ex.: 2026/2027)
+- [ ] Melhorar gestão da capacidade das turmas
+- [ ] Impedir operações inválidas em turmas inativas
+- [ ] Melhorar pesquisa e filtros de turmas
+
+## 7. GESTÃO DE ALUNOS
+- [x] Criar alunos
+- [x] Consultar alunos
+- [x] Alterar estado
+- [x] Gerir roles
+- [x] Associar alunos a turmas
+- [ ] Editar todos os dados pessoais
+- [ ] Pesquisar por nome e número
+- [ ] Filtrar por turma, curso e estado
+- [ ] Consultar histórico académico
+- [ ] Consultar disciplinas associadas ao curso
+- [ ] Implementar paginação de resultados
+- [ ] Permitir exportar listas de alunos
+
+## 8. MENUS E EXPERIÊNCIA DE UTILIZAÇÃO
+- [ ] Rever menu de Professor
+- [ ] Rever menu de Administrador
+- [ ] Criar menu de Aluno
+- [x] Adicionar botões de voltar atrás
+- [ ] Confirmar que todos os botões de voltar encaminham para a página correta
+- [ ] Melhorar menu de seleção de role
+- [ ] Mostrar apenas opções permitidas pela role ativa
+- [ ] Uniformizar estilos, formulários, tabelas e mensagens
+- [ ] Melhorar utilização em telemóveis e tablets
+- [ ] Adicionar indicadores de carregamento
+- [ ] Confirmar ações importantes antes de executar
+- [ ] Criar páginas de erro 403, 404 e 500
+
+## 9. SEGURANÇA
+
+### Autenticação e contas
+- [ ] Retirar credenciais da base de dados do código
+- [ ] Configurar variáveis de ambiente
+- [ ] Gerar JWT_SECRET_KEY forte e obrigatória
+- [ ] Rever duração dos tokens
+- [ ] Implementar logout e invalidação de sessões quando necessário
+- [ ] Implementar confirmação de email
+- [ ] Implementar recuperação segura de palavra-passe
+- [ ] Adicionar proteção contra tentativas repetidas de login
+- [ ] Rever política de palavras-passe
+
+### Autorização
+- [ ] Rever todas as rotas protegidas
+- [ ] Garantir que utilizadores só consultam dados a que têm direito
+- [ ] Garantir que alunos só consultam os próprios dados
+- [ ] Impedir alterações aos dados de outros utilizadores sem autorização
+- [ ] Proteger operações administrativas
+- [ ] Rever gestão de múltiplas roles
+- [ ] Proteger páginas HTML e APIs
+
+### Base de dados e API
+- [ ] Rever todas as queries SQL
+- [ ] Confirmar utilização de queries parametrizadas
+- [ ] Rever configuração CORS
+- [ ] Implementar proteção CSRF quando aplicável
+- [ ] Validar todos os dados recebidos pela API
+- [ ] Não devolver passwords, hashes ou informação sensível
+- [ ] Uniformizar tratamento de erros
+- [ ] Evitar expor detalhes internos do servidor
+
+### Privacidade
+- [ ] Definir dados pessoais realmente necessários
+- [ ] Preparar política de privacidade
+- [ ] Preparar informação sobre tratamento de dados e RGPD
+- [ ] Definir regras de retenção e eliminação de dados
+- [ ] Proteger backups da base de dados
+
+## 10. MELHORIAS TÉCNICAS DO BACKEND
+- [ ] Organizar projeto em ficheiros e módulos
+- [ ] Separar autenticação, utilizadores, cursos, turmas e disciplinas
+- [ ] Criar camada de serviços para lógica de negócio
+- [ ] Evitar repetição de código entre endpoints
+- [ ] Criar tratamento centralizado de erros
+- [ ] Uniformizar respostas JSON
+- [ ] Corrigir possibilidade de limpar observações antigas
+- [ ] Melhorar transações em operações que alteram várias tabelas
+- [ ] Rever concorrência na associação de alunos a turmas
+- [ ] Remover imports e dependências não utilizados
+- [ ] Rever utilização de SQLAlchemy
+- [ ] Remover coluna antiga Alunos.role após confirmar que já não é utilizada
+- [ ] Criar migrações da base de dados
+
+## 11. TESTES
+- [x] Testar a maioria das funcionalidades no site
+- [x] Testar rotas com diferentes roles
+- [ ] Criar testes automatizados para login
+- [ ] Testar contas com uma e várias roles
+- [ ] Testar alterações de permissões
+- [ ] Testar utilizadores inativos
+- [ ] Testar criação de contas duplicadas
+- [ ] Testar dados inválidos
+- [ ] Testar limites de alunos nas turmas
+- [ ] Testar associações entre cursos, disciplinas e turmas
+- [ ] Testar operações simultâneas
+- [ ] Testar erros de ligação à base de dados
+- [ ] Testar recuperação de palavra-passe e confirmação de email
+- [ ] Criar conta de teste para cada role
+
+## 12. PUBLICAÇÃO E PREPARAÇÃO PARA VENDER
+- [ ] Configurar Docker para produção
+- [ ] Preparar ficheiro .env.example
+- [ ] Separar configuração de desenvolvimento e produção
+- [ ] Configurar servidor WSGI (ex.: Gunicorn)
+- [ ] Configurar HTTPS
+- [ ] Preparar domínio
+- [ ] Configurar envio de emails
+- [ ] Preparar backups automáticos
+- [ ] Testar recuperação de backups
+- [ ] Configurar logs
+- [ ] Preparar monitorização de erros
+- [ ] Documentar instalação e configuração
+- [ ] Documentar endpoints da API
+- [ ] Criar instruções para criar o primeiro administrador
+- [ ] Preparar ambiente de demonstração
+- [ ] Criar versão de demonstração com dados fictícios
+- [ ] Definir processo de atualizações
+- [ ] Definir manutenção e suporte ao cliente
+
+---
+
+# FEITO DIA 09/12/2026
+
+- [x] Testar rotas com diferentes roles
+- [x] Verificar e corrigir dados impossíveis ao adicionar aluno
+- [x] Adicionar mensagens de erro ao adicionar aluno
+- [x] Realizar quase todos os testes no site
+- [x] Adicionar botões de voltar atrás em todas as páginas
+
+# ORDEM DE EXECUÇÃO RECOMENDADA
+
+1. Terminar funcionalidades atuais
+2. Implementar gestão de cursos e disciplinas
+3. Implementar associação de cursos às turmas
+4. Completar gestão de utilizadores
+5. Implementar registo e confirmação de email
+6. Melhorar menus e experiência de utilização
+7. Rever e reforçar segurança
+8. Organizar e melhorar o backend
+9. Criar testes automatizados
+10. Preparar publicação e ambiente de produção
+11. Preparar documentação e comercialização
+
+OBJETIVO FINAL:
+Ter um sistema de gestão escolar completo, seguro, documentado e fácil de instalar, configurar e manter para diferentes escolas/clientes.
