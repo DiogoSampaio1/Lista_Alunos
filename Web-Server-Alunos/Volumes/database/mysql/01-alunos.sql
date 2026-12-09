@@ -321,5 +321,3 @@ VALUES
 -- GRANT SELECT, INSERT, UPDATE, DELETE
 -- ON Alunos.*
 -- TO 'Diogo'@'localhost';
-
-
