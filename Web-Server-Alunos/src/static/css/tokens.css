@@ -1,66 +1,127 @@
 /* ==========================================================================
-   tokens.css — papel frio, tinta azul-marinho, um único acento verde-azulado.
+   tokens.css — identidade visual
+   Tinta azul-marinho + marcador amarelo (o universo de uma escola).
+   O azul-marinho faz o trabalho todo (ações, ligações, foco); o amarelo
+   aparece só na marca e na seleção de texto, nunca como cor de texto.
    Claro por defeito; escuro automático conforme o sistema.
-   Contrastes (WCAG AA): texto >15:1 | secundário >5.5:1 | acento >5:1
+
+   Contrastes (WCAG 2.2) — claro:
+     texto/fundo 15.5:1 · secundário/cartão 6.2:1 · botão (branco/azul) 9.0:1
+     borda de campo 3.2:1 (1.4.11) · barra de topo (texto) 13.4:1
+   Escuro:
+     texto/fundo 15.4:1 · secundário/cartão 7.0:1 · botão 8.5:1 · borda de campo 3.6:1
    ========================================================================== */
 
 :root {
   color-scheme: light dark;
 
-  --bg: #f5f7f8;
+  /* ---------- Superfícies ---------- */
+  --bg: #f3f5f8;
   --surface: #ffffff;
-  --surface-2: #edf1f4;
+  --surface-2: #eceff4;      /* cabeçalhos de tabela, campos desativados */
   --field: #ffffff;
-  --line: #dde3e8;
-  --line-strong: #c3ccd5;
 
-  --text: #0e1a2b;
-  --muted: #566274;
-  --placeholder: #7f8a99;
+  /* ---------- Linhas ---------- */
+  --line: #dfe3ea;           /* divisórias discretas (decorativas) */
+  --line-strong: #c4cbd8;    /* contorno de botões secundários */
+  --field-line: #848fa5;     /* contorno de campos e interruptores: >= 3:1 */
 
-  --accent: #0b6e7a;
-  --accent-hover: #08565f;
-  --accent-soft: rgba(11, 110, 122, 0.14);
+  /* ---------- Texto ---------- */
+  --text: #121c33;
+  --muted: #55617a;
+  --placeholder: #6b7690;
 
-  --ok: #0f7a4f;
-  --warn: #a15c00;
-  --danger: #b3261e;
+  /* ---------- Marca ---------- */
+  --brand: #1f4496;
+  --brand-hover: #173577;
+  --brand-fg: #ffffff;       /* texto sobre fundo --brand */
+  --brand-soft: #e6ecf8;     /* fundo suave: ícones, realces */
+  --highlight: #f2b632;      /* "marcador": marca e seleção de texto */
 
-  --track: #a9b3bf;
-  --ring: 0 0 0 3px rgba(11, 110, 122, 0.28);
+  /* ---------- Barra de topo ---------- */
+  --chrome: #16284d;
+  --chrome-fg: #f3f6fb;
+  --chrome-muted: #adbad3;
+  --chrome-line: rgba(255, 255, 255, 0.16);
 
-  --radius: 8px;
-  --radius-sm: 6px;
+  /* ---------- Estados ---------- */
+  --ok: #14724a;
+  --ok-soft: #e4f4ec;
+  --warn: #8f5400;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
 
-  --font-body: system-ui, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  /* ---------- Foco ---------- */
+  --ring: 0 0 0 3px rgba(31, 68, 150, 0.25);
 
+  /* ---------- Forma ---------- */
+  --radius-sm: 8px;          /* botões, campos */
+  --radius: 12px;            /* cartões, tabelas, listas */
+  --radius-lg: 16px;         /* início de sessão, diálogos */
+
+  --shadow-sm: 0 1px 2px rgba(18, 28, 51, 0.06);
+  --shadow-md: 0 1px 2px rgba(18, 28, 51, 0.05), 0 6px 16px -4px rgba(18, 28, 51, 0.10);
+  --shadow-lg: 0 24px 48px -12px rgba(18, 28, 51, 0.28);
+
+  /* ---------- Tipografia ---------- */
+  --font: "Schibsted Grotesk", system-ui, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs-base: 0.9375rem;
+  --fs-md: 1.0625rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: clamp(1.625rem, 1.2rem + 1.8vw, 2.125rem);
+
+  /* ---------- Layout ---------- */
+  --gutter: clamp(1rem, 4vw, 1.75rem);
+  --col: 64rem;              /* largura da coluna de conteúdo (cada página ajusta) */
+
+  /* ---------- Movimento ---------- */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --t: 0.16s;
+
+  /* ---------- Ícones ---------- */
+  --chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2355617a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0a111c;
-    --surface: #101826;
-    --surface-2: #162132;
-    --field: #101826;
-    --line: #1f2a3a;
-    --line-strong: #2f3d52;
+    --bg: #0e1420;
+    --surface: #151d2d;
+    --surface-2: #1c2639;
+    --field: #151d2d;
 
-    --text: #e8edf3;
-    --muted: #93a1b3;
-    --placeholder: #6f7d90;
+    --line: #263148;
+    --line-strong: #3a4964;
+    --field-line: #66748f;
 
-    --accent: #4cc3cf;
-    --accent-hover: #7dd6df;
-    --accent-soft: rgba(76, 195, 207, 0.18);
+    --text: #e7ebf3;
+    --muted: #9ba7bd;
+    --placeholder: #8793ab;
 
-    --ok: #4ade9a;
-    --warn: #f2b441;
-    --danger: #ff8a80;
+    --brand: #8eb0f2;
+    --brand-hover: #b0c8f7;
+    --brand-fg: #0e1420;
+    --brand-soft: rgba(142, 176, 242, 0.14);
 
-    --track: #455268;
-    --ring: 0 0 0 3px rgba(76, 195, 207, 0.35);
+    --chrome: #172338;
+    --chrome-fg: #eef2f9;
+    --chrome-muted: #a6b3cc;
+    --chrome-line: rgba(255, 255, 255, 0.12);
+
+    --ok: #4cd69a;
+    --ok-soft: rgba(76, 214, 154, 0.12);
+    --warn: #f2b84b;
+    --danger: #ff8f84;
+    --danger-soft: rgba(255, 143, 132, 0.12);
+
+    --ring: 0 0 0 3px rgba(142, 176, 242, 0.32);
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 20px -6px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 24px 48px -12px rgba(0, 0, 0, 0.7);
+
+    --chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ba7bd' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   }
 }

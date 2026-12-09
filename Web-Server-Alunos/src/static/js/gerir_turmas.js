@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", async function() {
     let turmas = [];
     let turmaSelecionada = null;
 
-    if (!token || sessionStorage.getItem("role") !== "admin") {
+    if (!token || sessionStorage.getItem("role") !== "admin" && sessionStorage.getItem("role") !== "professor") {
         mensagem.textContent = "Não tens autorização para aceder a esta página.";
         return;
     }
@@ -122,23 +122,8 @@ document.addEventListener("DOMContentLoaded", async function() {
     });
 
     try {
-        const verificacao = await fetch("/api/admin", {
-            headers: {"Authorization": `Bearer ${token}`}
-        });
-
-        if (verificacao.status === 401 || verificacao.status === 422) {
-            sessionStorage.clear();
-            window.location.replace("/login-page");
-            return;
-        }
-
-        if (!verificacao.ok) {
-            mensagem.textContent = "Apenas administradores podem aceder.";
-            return;
-        }
-
-        conteudo.style.display = "block";
-        await carregarTurmas();
+    conteudo.style.display = "block";
+    await carregarTurmas();
 
     } catch (erro) {
         mensagem.textContent = "Não foi possível carregar as turmas.";

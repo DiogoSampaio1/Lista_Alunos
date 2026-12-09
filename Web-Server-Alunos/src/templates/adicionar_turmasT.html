@@ -55,11 +55,12 @@
 
     <br>
 
-    <a href="/admin">Voltar ao Menu Admin</a>
-
-    <br><br>
-
-    <a href="/">Voltar à página inicial</a>
+    {% if origem == 'admin_menu' %}
+    <p><a href="/admin">Voltar ao Menu de Administração</a></p>
+    {% elif origem == 'prof_menu' %}
+    <p><a href="/prof">Voltar ao Menu de Professor</a></p>
+    {% else %}
+    {% endif %}
 
     <script src="{{ url_for('static', filename='js/adicionar_turmas.js') }}"></script>
 

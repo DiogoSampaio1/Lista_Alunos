@@ -4,35 +4,12 @@ document.addEventListener("DOMContentLoaded", async function() {
     const conteudo = document.getElementById("conteudoTurmas");
     const token = sessionStorage.getItem("access_token");
 
-    if (!token || sessionStorage.getItem("role") !== "admin") {
+    if (!token || sessionStorage.getItem("role") !== "admin" && sessionStorage.getItem("role") !== "professor") {
         mensagem.textContent = "Não tens autorização para aceder a esta página.";
         return;
     }
 
-    try {
-        const resposta = await fetch("/api/admin", {
-            headers: {
-                "Authorization": `Bearer ${token}`
-            }
-        });
-
-        if (resposta.status === 401 || resposta.status === 422) {
-            sessionStorage.clear();
-            window.location.replace("/login-page");
-            return;
-        }
-
-        if (!resposta.ok) {
-            mensagem.textContent = "Apenas administradores podem aceder.";
-            return;
-        }
-
-        conteudo.style.display = "block";
-
-    } catch (erro) {
-        mensagem.textContent = "Não foi possível verificar as permissões.";
-        return;
-    }
+    conteudo.style.display = "block";
 
     formulario.addEventListener("submit", async function(event) {
         event.preventDefault();

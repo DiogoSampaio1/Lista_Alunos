@@ -34,7 +34,15 @@
 
     <br>
 
-    <a href="/">Voltar à página inicial</a>
+    <p>
+    {% if origem == "prof_menu" %}
+    <p><a href="/prof">Voltar ao menu de professor</a></p>
+    {% elif origem == "admin_menu" %}
+    <p><a href="/admin">Voltar ao menu de administrador</a></p>
+    {% else %}
+    {% endif %}
+    </p>
+
 
     <script src="{{ url_for('static', filename='js/turmas.js') }}"></script>
 

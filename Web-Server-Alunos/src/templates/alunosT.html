@@ -32,7 +32,20 @@
 
     </div>
 
+    <p>
     <p><a href="/">Voltar à página inicial</a></p>
+    <br>
+    {% if origem == "remover_aluno" %}
+    <p><a href="/remover_alunos">Voltar à alterção de alunos</a></p>
+    {% elif origem == "adicionar_aluno" %}
+    <p><a href="/adicionar_alunos">Voltar à adição de alunos</a></p>
+    {% elif origem == "admin_menu" %}
+    <p><a href="/admin">Voltar ao menu de administrador</a></p>
+    {% elif origem == "prof_menu" %}
+    <p><a href="/prof">Voltar ao menu de professor</a></p>
+    {% else %}
+    {% endif %}
+    </p>
 
     <script src="{{ url_for('static', filename='js/alunos.js') }}"></script>
 

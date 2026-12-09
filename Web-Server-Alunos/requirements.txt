@@ -28,3 +28,4 @@ SQLAlchemy==2.0.57
 typing_extensions==4.16.0
 tzdata==2026.6
 Werkzeug==3.1.9
+phonenumbers

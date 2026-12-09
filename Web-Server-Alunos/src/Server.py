@@ -25,6 +25,7 @@ from sqlalchemy import create_engine, text, Column, String, Boolean
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, scoped_session
 from sqlalchemy.exc import IntegrityError
+import phonenumbers
 
 CONFIG_PATH = ""
 
@@ -102,7 +103,8 @@ def role_required(*roles_permitidas):
 
 @app.route("/alunos", methods=["GET"])
 def pagina_alunos():
-    return render_template("alunosT.html")
+    origem = request.args.get("origem")
+    return render_template("alunosT.html", origem=origem)
 
 
 @app.route("/api/alunos", methods=["GET"])
@@ -129,7 +131,7 @@ def get_alunos_api():
 
 @app.route("/adicionar_alunos", methods=["GET"])
 def pagina_adicionar_aluno():
-    return render_template("adicionar_alunosT.html")
+    return render_template("adicionar_alunosT.html", hoje=date.today().isoformat())
 
 
 @app.route("/api/alunos", methods=["POST"])
@@ -141,6 +143,63 @@ def adicionar_aluno_api():
 
     if any(not data.get(campo) for campo in campos):
         return jsonify({"message": "Preencha todos os campos."}), 400
+
+    numero_aluno = data.get("numero_aluno")
+
+    if not isinstance(numero_aluno, str) or not numero_aluno.strip():
+        return jsonify({"message": "Número de aluno inválido."}), 400
+
+    if len(numero_aluno.strip()) > 20:
+        return jsonify({"message": "O número de aluno não pode ultrapassar 20 caracteres."}), 400
+
+    data["numero_aluno"] = numero_aluno.strip()
+
+    nome = data["nome_proprio"]
+    apelido = data["apelido"]
+
+    if not isinstance(nome, str) or not nome.strip():
+        return jsonify({"message": "Nome próprio inválido."}), 400
+
+    if not isinstance(apelido, str) or not apelido.strip():
+        return jsonify({"message": "Apelido inválido."}), 400
+
+    if len(nome.strip()) > 80:
+        return jsonify({"message": "O nome próprio não pode ultrapassar 80 caracteres."}), 400
+
+    if len(apelido.strip()) > 100:
+        return jsonify({"message": "O apelido não pode ultrapassar 100 caracteres."}), 400
+
+    data["nome_proprio"] = nome.strip()
+    data["apelido"] = apelido.strip()
+
+    data_nascimento = data.get("data_nascimento")
+
+    try:
+        data_nascimento = date.fromisoformat(data_nascimento)
+    except (ValueError, TypeError):
+        return jsonify({"message": "Data de nascimento inválida."}), 400
+
+    if data_nascimento < date(1900, 1, 1):
+        return jsonify({"message": "A data de nascimento não pode ser anterior a 01/01/1900."}), 400
+
+    if data_nascimento > date.today():
+        return jsonify({"message": "A data de nascimento não pode ser futura."}), 400
+
+    telefone = data.get("telefone")
+
+    try:
+        numero = phonenumbers.parse(telefone, None)
+
+        if not phonenumbers.is_valid_number(numero):
+            return jsonify({"message": "Número de telefone inválido."}), 400
+
+        data["telefone"] = phonenumbers.format_number(
+            numero,
+            phonenumbers.PhoneNumberFormat.E164
+        )
+
+    except (phonenumbers.NumberParseException, TypeError):
+        return jsonify({"message": "Número de telefone inválido."}), 400
 
     data["passphrase"] = bcrypt.generate_password_hash(data["passphrase"]).decode("utf-8")
 
@@ -253,7 +312,8 @@ def alterar_estado_aluno():
 
 @app.route("/Turmas", methods=["GET"])
 def pagina_turmas():
-    return render_template("turmasT.html")
+    origem = request.args.get("origem")
+    return render_template("turmasT.html", origem=origem)
 
 
 @app.route("/api/turmas", methods=["GET"])
@@ -273,7 +333,8 @@ def get_turmas_api():
 
 @app.route("/adicionar_turmas", methods=["GET"])
 def pagina_adicionar_turmas():
-    return render_template("adicionar_turmasT.html")
+    origem = request.args.get("origem")
+    return render_template("adicionar_turmasT.html", origem=origem)
 
 @app.route("/api/turmas", methods=["POST"])
 @role_required('admin', 'professor')
@@ -314,7 +375,8 @@ def adicionar_turma_api():
 
 @app.route("/gerir_turmas", methods=["GET"])
 def pagina_gerir_turmas():
-    return render_template("gerir_turmasT.html")
+    origem = request.args.get("origem")
+    return render_template("gerir_turmasT.html", origem=origem)
 
 
 @app.route("/api/turmas/<int:turma_id>", methods=["PUT"])
