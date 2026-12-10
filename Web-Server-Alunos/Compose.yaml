@@ -6,12 +6,15 @@ services:
     depends_on:
       mysql-db:
         condition: service_healthy
+    env_file:
+      - .env
     environment:
       MYSQL_HOST: mysql-db
       MYSQL_PORT: 3306
       MYSQL_DATABASE: Alunos
       MYSQL_USER: Diogo
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-Alunos_dev}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
     ports:
       - "80:80"
     volumes:
@@ -28,8 +31,8 @@ services:
     environment:
       MYSQL_DATABASE: Alunos
       MYSQL_USER: Diogo
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-Alunos_dev}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_mysql_dev}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
     ports:
       - "3307:3306"
     volumes:

@@ -31,12 +31,11 @@ CONFIG_PATH = ""
 
 app = Flask(__name__)
 
-DB_USER = "Diogo"
-DB_PASSWORD = "Alunos_dev"
-## DB_PASSWORD = os.getenv("DB_PASSWORD", ""), depois faço a parte de colocar a password no .env, mas agora não tenho tempo para isso
-DB_HOST = "mysql-db"
+DB_USER = os.getenv("DB_USER")
+DB_PASSWORD = os.getenv("DB_PASSWORD")
+DB_HOST = os.getenv("DB_HOST")
+DB_NAME = os.getenv("DB_NAME")
 DB_PORT = 3306
-DB_NAME = "Alunos"
 
 DATABASE_URL = (
     f"mysql+mysqlconnector://{DB_USER}:{DB_PASSWORD}"
@@ -45,7 +44,7 @@ DATABASE_URL = (
 
 app.config["SQLALCHEMY_DATABASE_URI"] = DATABASE_URL
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-app.config["JWT_SECRET_KEY"] = os.getenv("JWT_SECRET_KEY", "teste")
+app.config["JWT_SECRET_KEY"] = os.getenv("JWT_SECRET_KEY")
 app.config["JWT_ACCESS_TOKEN_EXPIRES"] = 28800
 
 CORS(app)
